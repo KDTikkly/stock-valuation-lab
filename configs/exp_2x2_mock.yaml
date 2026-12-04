@@ -1,0 +1,23 @@
+experiment_id: exp_2x2_mock_v01
+description: "v0.1 offline 2x2 anti-leakage valuation benchmark using deterministic MockLLMClient"
+seed: 42
+snapshot_dir: data/fixtures
+output_dir: runs
+max_anonymization_rounds: 3
+llm:
+  provider: mock
+  model: mock-valuation-v1
+  temperature: 0.0
+arms:
+  input_modes:
+    - raw
+    - anonymized
+  valuation_modes:
+    - pure_llm
+    - neuro_symbolic
+dcf_defaults:
+  forecast_years: 5
+  terminal_growth_floor: 0.01
+  terminal_growth_cap: 0.04
+  wacc_floor: 0.05
+  wacc_cap: 0.16

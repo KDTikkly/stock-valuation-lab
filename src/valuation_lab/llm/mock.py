@@ -12,7 +12,11 @@ from pydantic import BaseModel
 from valuation_lab.llm.base import BaseLLMClient
 from valuation_lab.schemas.anonymization import JudgePrediction
 from valuation_lab.schemas.experiment import PureLLMValuationOutput
-from valuation_lab.schemas.valuation import DCFAssumptions, DriverDCFAssumptions
+from valuation_lab.schemas.valuation import (
+    DCFAssumptions,
+    DriverDCFAssumptions,
+    FundamentalDriverForecast,
+)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -181,17 +185,34 @@ class MockLLMClient(BaseLLMClient):
     ) -> PureLLMValuationOutput:
         anchor_mcap = _extract_float(r"Anchor Market Cap:\s*([\d,\.eE\+\-]+)", user_prompt, 1e9)
         rev_growth = _extract_float(r"Revenue YoY Growth:\s*([\-\d\.]+)%", user_prompt, 5.0) / 100.0
+        op_margin = _extract_float(r"Operating Margin:\s*([\-\d\.]+)%", user_prompt, 20.0) / 100.0
         fcf_margin = _extract_float(r"FCF Margin:\s*([\-\d\.]+)%", user_prompt, 15.0) / 100.0
+        fcf_conv = _extract_float(r"FCF/EBIT Conversion:\s*([\-\d\.]+)%", user_prompt, 80.0) / 100.0
         is_anonymized = meta.get("input_mode") == "anonymized"
 
         rng = self._rng_for("pure_llm", user_prompt)
         noise_std = 0.14 if is_anonymized else 0.04
+        driver_noise = 0.035 if is_anonymized else 0.012
+
         fundamental_tilt = 0.6 * min(rev_growth, 0.35) + 0.15 * (fcf_margin - 0.18)
         upside = max(-0.45, min(0.65, fundamental_tilt + rng.gauss(0.0, noise_std)))
         est_equity = anchor_mcap * (1.0 + upside)
+
+        t1_drivers = FundamentalDriverForecast(
+            t1_revenue_growth=round(
+                max(-0.5, min(2.0, 0.70 * rev_growth + 0.015 + rng.gauss(0.0, driver_noise))), 5
+            ),
+            t1_operating_margin=round(
+                max(-0.5, min(0.85, op_margin + rng.gauss(0.0, driver_noise * 0.5))), 5
+            ),
+            t1_fcf_conversion=round(
+                max(-1.0, min(2.0, fcf_conv + rng.gauss(0.0, driver_noise))), 5
+            ),
+        )
         return PureLLMValuationOutput(
             estimated_equity_value=est_equity,
             estimated_upside=upside,
+            t1_drivers=t1_drivers,
             rationale=(
                 f"Mock Pure LLM estimate ({'anonymized' if is_anonymized else 'raw'}): "
                 f"growth={rev_growth:.2%}, fcf_margin={fcf_margin:.2%}, upside={upside:.2%}."
