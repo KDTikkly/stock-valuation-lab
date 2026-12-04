@@ -30,6 +30,10 @@ pnpm-debug.log*
 *.log
 .cache/
 
+# Local data snapshots & experiment runs
+data/snapshots/
+runs/
+
 # OS & Editors
 .DS_Store
 Thumbs.db

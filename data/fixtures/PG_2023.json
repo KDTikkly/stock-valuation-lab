@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "PG_2023",
+  "company": {
+    "ticker": "PG",
+    "cik": "0000080424",
+    "name": "The Procter & Gamble Company",
+    "sector": "Consumer Staples",
+    "sector_etf": "XLP",
+    "brand_terms": ["P&G", "Tide", "Pampers", "Gillette", "Olay", "Oral-B", "Bounty", "Charmin"],
+    "executive_terms": ["Jon Moeller", "Andre Schulten"],
+    "geo_terms": ["Cincinnati"]
+  },
+  "fiscal_year": 2023,
+  "filing_date": "2023-08-04",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-06-30",
+        "revenue": 76118000000.0,
+        "operating_income": 17986000000.0,
+        "net_income": 14306000000.0,
+        "operating_cash_flow": 18371000000.0,
+        "capex": 2787000000.0,
+        "cash_and_equivalents": 10288000000.0,
+        "short_term_investments": 0.0,
+        "total_debt": 31987000000.0,
+        "diluted_shares": 2585000000.0
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-06-30",
+        "revenue": 80187000000.0,
+        "operating_income": 17813000000.0,
+        "net_income": 14742000000.0,
+        "operating_cash_flow": 16723000000.0,
+        "capex": 3156000000.0,
+        "cash_and_equivalents": 7214000000.0,
+        "short_term_investments": 0.0,
+        "total_debt": 31510000000.0,
+        "diluted_shares": 2539000000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-06-30",
+        "revenue": 82006000000.0,
+        "operating_income": 18134000000.0,
+        "net_income": 14653000000.0,
+        "operating_cash_flow": 16848000000.0,
+        "capex": 3062000000.0,
+        "cash_and_equivalents": 8246000000.0,
+        "short_term_investments": 0.0,
+        "total_debt": 34555000000.0,
+        "diluted_shares": 2473000000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2023-08-04",
+      "share_price": 156.25,
+      "market_cap": 386406250000.0,
+      "enterprise_value": 412715250000.0
+    },
+    "macro_context": {
+      "rate_date": "2023-08-04",
+      "risk_free_rate_10y": 0.0406,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "The Procter & Gamble Company (PG), headquartered in Cincinnati, Ohio and led by Jon Moeller, provides branded consumer packaged goods globally across Fabric & Home Care (Tide), Baby & Family Care (Pampers, Bounty, Charmin), Grooming (Gillette), Beauty (Olay), and Health Care (Oral-B).",
+      "mda_summary": "In fiscal 2023, P&G net sales increased 2.3% to $82.0 billion as pricing actions across Tide and Pampers offset foreign exchange headwinds and modest volume declines. Free cash flow productivity remained strong at $13.8 billion."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "fiscal_year": 2023,
+        "period_end": "2023-06-30",
+        "filed_date": "2023-08-04",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2023,
+        "period_end": "2023-06-30",
+        "filed_date": "2023-08-04",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2024,
+      "t1_filing_date": "2024-08-05",
+      "t1_revenue_growth": 0.0248,
+      "t1_operating_margin": 0.2205,
+      "t1_fcf_conversion": 0.8750
+    },
+    "market_truth": {
+      "consensus_date": "2023-08-07",
+      "consensus_market_cap": 388508300000.0,
+      "consensus_enterprise_value": 414817300000.0,
+      "sector_etf": "XLP",
+      "forward_6m_return": 0.018,
+      "sector_etf_6m_return": -0.005,
+      "excess_6m_return": 0.023,
+      "forward_12m_return": 0.105,
+      "sector_etf_12m_return": 0.068,
+      "excess_12m_return": 0.037
+    }
+  }
+}

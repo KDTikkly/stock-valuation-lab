@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "CAT_2023",
+  "company": {
+    "ticker": "CAT",
+    "cik": "0000018230",
+    "name": "Caterpillar Inc.",
+    "sector": "Industrials",
+    "sector_etf": "XLI",
+    "brand_terms": ["Caterpillar", "Cat", "Solar Turbines", "Progress Rail", "Perkins"],
+    "executive_terms": ["Jim Umpleby", "Andrew Bonfield"],
+    "geo_terms": ["Irving", "Peoria"]
+  },
+  "fiscal_year": 2023,
+  "filing_date": "2024-02-16",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-12-31",
+        "revenue": 50971000000.0,
+        "operating_income": 6878000000.0,
+        "net_income": 6489000000.0,
+        "operating_cash_flow": 7198000000.0,
+        "capex": 2472000000.0,
+        "cash_and_equivalents": 9254000000.0,
+        "short_term_investments": 0.0,
+        "total_debt": 37788000000.0,
+        "diluted_shares": 549200000.0
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-12-31",
+        "revenue": 59427000000.0,
+        "operating_income": 7904000000.0,
+        "net_income": 6705000000.0,
+        "operating_cash_flow": 7766000000.0,
+        "capex": 2595000000.0,
+        "cash_and_equivalents": 7004000000.0,
+        "short_term_investments": 0.0,
+        "total_debt": 37099000000.0,
+        "diluted_shares": 532800000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "revenue": 67060000000.0,
+        "operating_income": 12966000000.0,
+        "net_income": 10335000000.0,
+        "operating_cash_flow": 12886000000.0,
+        "capex": 3092000000.0,
+        "cash_and_equivalents": 6978000000.0,
+        "short_term_investments": 0.0,
+        "total_debt": 38262000000.0,
+        "diluted_shares": 514000000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2024-02-16",
+      "share_price": 324.40,
+      "market_cap": 166741600000.0,
+      "enterprise_value": 198025600000.0
+    },
+    "macro_context": {
+      "rate_date": "2024-02-16",
+      "risk_free_rate_10y": 0.0430,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "Caterpillar Inc. (CAT), headquartered in Irving, Texas and led by CEO Jim Umpleby, manufactures heavy construction and mining equipment, off-highway diesel and natural gas engines, industrial gas turbines (Solar Turbines), and diesel-electric locomotives (Progress Rail).",
+      "mda_summary": "In 2023, Caterpillar Inc. achieved record sales and revenues of $67.1 billion, up 12.8% from 2022, propelled by favorable price realization and infrastructure equipment volume across Construction Industries and Energy & Transportation, delivering $9.8 billion in free cash flow."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "Revenues",
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "filed_date": "2024-02-16",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "filed_date": "2024-02-16",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2024,
+      "t1_filing_date": "2025-02-14",
+      "t1_revenue_growth": -0.0337,
+      "t1_operating_margin": 0.2015,
+      "t1_fcf_conversion": 0.7240
+    },
+    "market_truth": {
+      "consensus_date": "2024-02-20",
+      "consensus_market_cap": 167923800000.0,
+      "consensus_enterprise_value": 199207800000.0,
+      "sector_etf": "XLI",
+      "forward_6m_return": 0.068,
+      "sector_etf_6m_return": 0.085,
+      "excess_6m_return": -0.017,
+      "forward_12m_return": 0.142,
+      "sector_etf_12m_return": 0.175,
+      "excess_12m_return": -0.033
+    }
+  }
+}

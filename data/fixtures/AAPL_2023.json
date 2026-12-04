@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "AAPL_2023",
+  "company": {
+    "ticker": "AAPL",
+    "cik": "0000320193",
+    "name": "Apple Inc.",
+    "sector": "Information Technology",
+    "sector_etf": "XLK",
+    "brand_terms": ["iPhone", "iPad", "Mac", "MacBook", "Apple Watch", "AirPods", "App Store", "iOS", "macOS"],
+    "executive_terms": ["Tim Cook", "Luca Maestri"],
+    "geo_terms": ["Cupertino"]
+  },
+  "fiscal_year": 2023,
+  "filing_date": "2023-11-03",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-09-25",
+        "revenue": 365817000000.0,
+        "operating_income": 108949000000.0,
+        "net_income": 94680000000.0,
+        "operating_cash_flow": 104038000000.0,
+        "capex": 11085000000.0,
+        "cash_and_equivalents": 34940000000.0,
+        "short_term_investments": 27699000000.0,
+        "total_debt": 124719000000.0,
+        "diluted_shares": 16864919000.0
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-09-24",
+        "revenue": 394328000000.0,
+        "operating_income": 119437000000.0,
+        "net_income": 99803000000.0,
+        "operating_cash_flow": 122151000000.0,
+        "capex": 10708000000.0,
+        "cash_and_equivalents": 23646000000.0,
+        "short_term_investments": 24658000000.0,
+        "total_debt": 120069000000.0,
+        "diluted_shares": 16325819000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-09-30",
+        "revenue": 383285000000.0,
+        "operating_income": 114301000000.0,
+        "net_income": 96995000000.0,
+        "operating_cash_flow": 110543000000.0,
+        "capex": 10959000000.0,
+        "cash_and_equivalents": 29965000000.0,
+        "short_term_investments": 31590000000.0,
+        "total_debt": 111088000000.0,
+        "diluted_shares": 15812547000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2023-11-03",
+      "share_price": 176.65,
+      "market_cap": 2793286427550.0,
+      "enterprise_value": 2842819427550.0
+    },
+    "macro_context": {
+      "rate_date": "2023-11-03",
+      "risk_free_rate_10y": 0.0457,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "Apple Inc. (AAPL), headquartered in Cupertino, California and led by CEO Tim Cook, designs, manufactures and markets smartphones (iPhone), personal computers (Mac and MacBook), tablets (iPad), wearables (Apple Watch and AirPods), and digital services including the App Store and iOS ecosystem.",
+      "mda_summary": "In fiscal 2023, Apple Inc. generated $383.3 billion in net sales, a 2.8% decline from 2022 driven by softer Mac and iPad demand, partially offset by record Services gross margins and resilient iPhone upgrades. Free cash flow reached $99.6 billion, supporting ongoing share repurchases."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "fiscal_year": 2023,
+        "period_end": "2023-09-30",
+        "filed_date": "2023-11-03",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2023,
+        "period_end": "2023-09-30",
+        "filed_date": "2023-11-03",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2024,
+      "t1_filing_date": "2024-11-01",
+      "t1_revenue_growth": 0.0202,
+      "t1_operating_margin": 0.3151,
+      "t1_fcf_conversion": 0.8824
+    },
+    "market_truth": {
+      "consensus_date": "2023-11-06",
+      "consensus_market_cap": 2834082798810.0,
+      "consensus_enterprise_value": 2883615798810.0,
+      "sector_etf": "XLK",
+      "forward_6m_return": 0.025,
+      "sector_etf_6m_return": 0.165,
+      "excess_6m_return": -0.140,
+      "forward_12m_return": 0.245,
+      "sector_etf_12m_return": 0.305,
+      "excess_12m_return": -0.060
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "KO_2023",
+  "company": {
+    "ticker": "KO",
+    "cik": "0000021344",
+    "name": "The Coca-Cola Company",
+    "sector": "Consumer Staples",
+    "sector_etf": "XLP",
+    "brand_terms": ["Coca-Cola", "Coke", "Sprite", "Fanta", "Minute Maid", "Powerade", "Dasani"],
+    "executive_terms": ["James Quincey", "John Murphy"],
+    "geo_terms": ["Atlanta"]
+  },
+  "fiscal_year": 2023,
+  "filing_date": "2024-02-20",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-12-31",
+        "revenue": 38655000000.0,
+        "operating_income": 10308000000.0,
+        "net_income": 9771000000.0,
+        "operating_cash_flow": 12625000000.0,
+        "capex": 1367000000.0,
+        "cash_and_equivalents": 9684000000.0,
+        "short_term_investments": 2941000000.0,
+        "total_debt": 42761000000.0,
+        "diluted_shares": 4340000000.0
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-12-31",
+        "revenue": 43004000000.0,
+        "operating_income": 10909000000.0,
+        "net_income": 9542000000.0,
+        "operating_cash_flow": 11018000000.0,
+        "capex": 1484000000.0,
+        "cash_and_equivalents": 9519000000.0,
+        "short_term_investments": 2112000000.0,
+        "total_debt": 39149000000.0,
+        "diluted_shares": 4350000000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "revenue": 45754000000.0,
+        "operating_income": 11311000000.0,
+        "net_income": 10714000000.0,
+        "operating_cash_flow": 11599000000.0,
+        "capex": 1852000000.0,
+        "cash_and_equivalents": 9366000000.0,
+        "short_term_investments": 4297000000.0,
+        "total_debt": 42068000000.0,
+        "diluted_shares": 4339000000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2024-02-20",
+      "share_price": 60.68,
+      "market_cap": 263290520000.0,
+      "enterprise_value": 291695520000.0
+    },
+    "macro_context": {
+      "rate_date": "2024-02-20",
+      "risk_free_rate_10y": 0.0428,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "The Coca-Cola Company (KO), headquartered in Atlanta, Georgia and led by James Quincey, owns and markets nonalcoholic beverage concentrates and syrups worldwide, including trademark Coca-Cola, Sprite, Fanta, Minute Maid, Powerade, and Dasani.",
+      "mda_summary": "In 2023, The Coca-Cola Company net operating revenues rose 6.4% to $45.8 billion supported by resilient price/mix across sparkling soft drinks (Coke and Sprite) and hydration brands, delivering $9.7 billion in free cash flow."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "filed_date": "2024-02-20",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "filed_date": "2024-02-20",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2024,
+      "t1_filing_date": "2025-02-20",
+      "t1_revenue_growth": 0.0285,
+      "t1_operating_margin": 0.2540,
+      "t1_fcf_conversion": 0.8920
+    },
+    "market_truth": {
+      "consensus_date": "2024-02-21",
+      "consensus_market_cap": 265633580000.0,
+      "consensus_enterprise_value": 294038580000.0,
+      "sector_etf": "XLP",
+      "forward_6m_return": 0.148,
+      "sector_etf_6m_return": 0.095,
+      "excess_6m_return": 0.053,
+      "forward_12m_return": 0.172,
+      "sector_etf_12m_return": 0.112,
+      "excess_12m_return": 0.060
+    }
+  }
+}

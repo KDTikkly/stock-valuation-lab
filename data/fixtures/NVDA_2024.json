@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "NVDA_2024",
+  "company": {
+    "ticker": "NVDA",
+    "cik": "0001045810",
+    "name": "NVIDIA Corporation",
+    "sector": "Information Technology",
+    "sector_etf": "XLK",
+    "brand_terms": ["NVIDIA", "GeForce", "CUDA", "Hopper", "Blackwell", "Tegra", "Mellanox", "InfiniBand", "H100"],
+    "executive_terms": ["Jensen Huang", "Colette Kress"],
+    "geo_terms": ["Santa Clara", "Silicon Valley"]
+  },
+  "fiscal_year": 2024,
+  "filing_date": "2024-02-21",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-01-30",
+        "revenue": 26914000000.0,
+        "operating_income": 10041000000.0,
+        "net_income": 9752000000.0,
+        "operating_cash_flow": 9108000000.0,
+        "capex": 976000000.0,
+        "cash_and_equivalents": 1990000000.0,
+        "short_term_investments": 19218000000.0,
+        "total_debt": 10946000000.0,
+        "diluted_shares": 25350000000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-01-29",
+        "revenue": 26974000000.0,
+        "operating_income": 4224000000.0,
+        "net_income": 4368000000.0,
+        "operating_cash_flow": 5641000000.0,
+        "capex": 1833000000.0,
+        "cash_and_equivalents": 3389000000.0,
+        "short_term_investments": 9907000000.0,
+        "total_debt": 10953000000.0,
+        "diluted_shares": 25070000000.0
+      },
+      {
+        "fiscal_year": 2024,
+        "period_end": "2024-01-28",
+        "revenue": 60922000000.0,
+        "operating_income": 32972000000.0,
+        "net_income": 29760000000.0,
+        "operating_cash_flow": 28090000000.0,
+        "capex": 1069000000.0,
+        "cash_and_equivalents": 7280000000.0,
+        "short_term_investments": 18704000000.0,
+        "total_debt": 9709000000.0,
+        "diluted_shares": 24940000000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2024-02-21",
+      "share_price": 67.47,
+      "market_cap": 1682701800000.0,
+      "enterprise_value": 1666426800000.0
+    },
+    "macro_context": {
+      "rate_date": "2024-02-21",
+      "risk_free_rate_10y": 0.0432,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "NVIDIA Corporation (NVDA), headquartered in Santa Clara in Silicon Valley and led by CEO Jensen Huang, pioneers accelerated computing platforms combining GPUs (Hopper H100, GeForce), full-stack software (CUDA), and high-speed data center interconnects (InfiniBand).",
+      "mda_summary": "In fiscal 2024, NVIDIA Corporation revenue surged 125.9% to $60.9 billion as hyperscale cloud providers deployed Hopper architecture accelerators for generative AI training and inference, expanding operating margin to 54.1% and generating $27.0 billion in free cash flow."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "Revenues",
+        "fiscal_year": 2024,
+        "period_end": "2024-01-28",
+        "filed_date": "2024-02-21",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2024,
+        "period_end": "2024-01-28",
+        "filed_date": "2024-02-21",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2025,
+      "t1_filing_date": "2025-02-26",
+      "t1_revenue_growth": 1.1420,
+      "t1_operating_margin": 0.6242,
+      "t1_fcf_conversion": 0.7475
+    },
+    "market_truth": {
+      "consensus_date": "2024-02-22",
+      "consensus_market_cap": 1958787600000.0,
+      "consensus_enterprise_value": 1942512600000.0,
+      "sector_etf": "XLK",
+      "forward_6m_return": 0.625,
+      "sector_etf_6m_return": 0.140,
+      "excess_6m_return": 0.485,
+      "forward_12m_return": 0.780,
+      "sector_etf_12m_return": 0.215,
+      "excess_12m_return": 0.565
+    }
+  }
+}

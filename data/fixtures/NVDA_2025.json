@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "NVDA_2025",
+  "company": {
+    "ticker": "NVDA",
+    "cik": "0001045810",
+    "name": "NVIDIA Corporation",
+    "sector": "Information Technology",
+    "sector_etf": "XLK",
+    "brand_terms": ["NVIDIA", "GeForce", "CUDA", "Hopper", "Blackwell", "Tegra", "Mellanox", "InfiniBand", "H100"],
+    "executive_terms": ["Jensen Huang", "Colette Kress"],
+    "geo_terms": ["Santa Clara", "Silicon Valley"]
+  },
+  "fiscal_year": 2025,
+  "filing_date": "2025-02-26",
+  "temporal_split": "post_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-01-29",
+        "revenue": 26974000000.0,
+        "operating_income": 4224000000.0,
+        "net_income": 4368000000.0,
+        "operating_cash_flow": 5641000000.0,
+        "capex": 1833000000.0,
+        "cash_and_equivalents": 3389000000.0,
+        "short_term_investments": 9907000000.0,
+        "total_debt": 10953000000.0,
+        "diluted_shares": 25070000000.0
+      },
+      {
+        "fiscal_year": 2024,
+        "period_end": "2024-01-28",
+        "revenue": 60922000000.0,
+        "operating_income": 32972000000.0,
+        "net_income": 29760000000.0,
+        "operating_cash_flow": 28090000000.0,
+        "capex": 1069000000.0,
+        "cash_and_equivalents": 7280000000.0,
+        "short_term_investments": 18704000000.0,
+        "total_debt": 9709000000.0,
+        "diluted_shares": 24940000000.0
+      },
+      {
+        "fiscal_year": 2025,
+        "period_end": "2025-01-26",
+        "revenue": 130497000000.0,
+        "operating_income": 81453000000.0,
+        "net_income": 72880000000.0,
+        "operating_cash_flow": 64089000000.0,
+        "capex": 3236000000.0,
+        "cash_and_equivalents": 8589000000.0,
+        "short_term_investments": 34621000000.0,
+        "total_debt": 8463000000.0,
+        "diluted_shares": 24804000000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2025-02-26",
+      "share_price": 131.28,
+      "market_cap": 3256269120000.0,
+      "enterprise_value": 3221522120000.0
+    },
+    "macro_context": {
+      "rate_date": "2025-02-26",
+      "risk_free_rate_10y": 0.0425,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "NVIDIA Corporation (NVDA), headquartered in Santa Clara, develops full-stack accelerated computing systems spanning data center GPUs (Hopper and Blackwell), networking fabrics (InfiniBand), and CUDA software libraries.",
+      "mda_summary": "In fiscal 2025, NVIDIA Corporation revenue climbed 114.2% to $130.5 billion on rapid Blackwell ramp and hyperscaler AI infrastructure expansion, achieving 62.4% operating margin and $60.9 billion in free cash flow."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "Revenues",
+        "fiscal_year": 2025,
+        "period_end": "2025-01-26",
+        "filed_date": "2025-02-26",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2025,
+        "period_end": "2025-01-26",
+        "filed_date": "2025-02-26",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": null,
+      "t1_filing_date": null,
+      "t1_revenue_growth": null,
+      "t1_operating_margin": null,
+      "t1_fcf_conversion": null
+    },
+    "market_truth": {
+      "consensus_date": "2025-02-27",
+      "consensus_market_cap": 2980200600000.0,
+      "consensus_enterprise_value": 2945453600000.0,
+      "sector_etf": "XLK",
+      "forward_6m_return": 0.140,
+      "sector_etf_6m_return": 0.092,
+      "excess_6m_return": 0.048,
+      "forward_12m_return": null,
+      "sector_etf_12m_return": null,
+      "excess_12m_return": null
+    }
+  }
+}

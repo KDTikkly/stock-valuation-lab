@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "JNJ_2023",
+  "company": {
+    "ticker": "JNJ",
+    "cik": "0000200406",
+    "name": "Johnson & Johnson",
+    "sector": "Health Care",
+    "sector_etf": "XLV",
+    "brand_terms": ["Janssen", "MedTech", "Stelara", "Darzalex", "Tremfya"],
+    "executive_terms": ["Joaquin Duato", "Joseph Wolk"],
+    "geo_terms": ["New Brunswick"]
+  },
+  "fiscal_year": 2023,
+  "filing_date": "2024-02-16",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-12-31",
+        "revenue": 78740000000.0,
+        "operating_income": 20900000000.0,
+        "net_income": 18200000000.0,
+        "operating_cash_flow": 21400000000.0,
+        "capex": 3650000000.0,
+        "cash_and_equivalents": 14487000000.0,
+        "short_term_investments": 17121000000.0,
+        "total_debt": 33751000000.0,
+        "diluted_shares": 2674000000.0
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-12-31",
+        "revenue": 79990000000.0,
+        "operating_income": 21650000000.0,
+        "net_income": 16370000000.0,
+        "operating_cash_flow": 21194000000.0,
+        "capex": 4009000000.0,
+        "cash_and_equivalents": 14127000000.0,
+        "short_term_investments": 9392000000.0,
+        "total_debt": 39655000000.0,
+        "diluted_shares": 2663900000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "revenue": 85159000000.0,
+        "operating_income": 22745000000.0,
+        "net_income": 13326000000.0,
+        "operating_cash_flow": 22792000000.0,
+        "capex": 4542000000.0,
+        "cash_and_equivalents": 21859000000.0,
+        "short_term_investments": 1068000000.0,
+        "total_debt": 29346000000.0,
+        "diluted_shares": 2547900000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2024-02-16",
+      "share_price": 155.34,
+      "market_cap": 395790786000.0,
+      "enterprise_value": 402209786000.0
+    },
+    "macro_context": {
+      "rate_date": "2024-02-16",
+      "risk_free_rate_10y": 0.0430,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "Johnson & Johnson (JNJ), headquartered in New Brunswick, New Jersey and led by Joaquin Duato, researches, develops, manufactures and sells innovative pharmaceuticals (Janssen, including Darzalex, Stelara, and Tremfya) and medical devices (MedTech) globally.",
+      "mda_summary": "In 2023, Johnson & Johnson delivered $85.2 billion in continuing operations revenue, up 6.5% over 2022, led by oncology biologics and cardiovascular MedTech procedure recovery, generating $18.3 billion in free cash flow."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "filed_date": "2024-02-16",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "filed_date": "2024-02-16",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2024,
+      "t1_filing_date": "2025-02-13",
+      "t1_revenue_growth": 0.0430,
+      "t1_operating_margin": 0.2580,
+      "t1_fcf_conversion": 0.8510
+    },
+    "market_truth": {
+      "consensus_date": "2024-02-20",
+      "consensus_market_cap": 402109578000.0,
+      "consensus_enterprise_value": 408528578000.0,
+      "sector_etf": "XLV",
+      "forward_6m_return": 0.041,
+      "sector_etf_6m_return": 0.062,
+      "excess_6m_return": -0.021,
+      "forward_12m_return": 0.015,
+      "sector_etf_12m_return": 0.032,
+      "excess_12m_return": -0.017
+    }
+  }
+}

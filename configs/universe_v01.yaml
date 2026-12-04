@@ -1,0 +1,63 @@
+# v0.1 Representative Non-Financial US Equity Universe
+# Includes extreme financial-profile outlier (NVDA) + conventional tech/consumer/industrial/healthcare firms.
+# Excludes banks, insurance, and REITs where standard FCFF DCF does not apply.
+name: universe_v01
+fiscal_year: 2023
+knowledge_cutoff_date: "2024-03-01"
+companies:
+  - ticker: NVDA
+    cik: "0001045810"
+    name: "NVIDIA Corporation"
+    sector: "Information Technology"
+    sector_etf: "XLK"
+    brand_terms: ["NVIDIA", "GeForce", "CUDA", "Hopper", "Blackwell", "Tegra", "Mellanox", "InfiniBand", "H100"]
+    executive_terms: ["Jensen Huang", "Colette Kress"]
+    geo_terms: ["Santa Clara", "Silicon Valley"]
+  - ticker: AAPL
+    cik: "0000320193"
+    name: "Apple Inc."
+    sector: "Information Technology"
+    sector_etf: "XLK"
+    brand_terms: ["iPhone", "iPad", "Mac", "MacBook", "Apple Watch", "AirPods", "App Store", "iOS", "macOS"]
+    executive_terms: ["Tim Cook", "Luca Maestri"]
+    geo_terms: ["Cupertino"]
+  - ticker: MSFT
+    cik: "0000789019"
+    name: "Microsoft Corporation"
+    sector: "Information Technology"
+    sector_etf: "XLK"
+    brand_terms: ["Windows", "Azure", "Office 365", "Microsoft 365", "Xbox", "LinkedIn", "GitHub", "Copilot"]
+    executive_terms: ["Satya Nadella", "Amy Hood"]
+    geo_terms: ["Redmond"]
+  - ticker: CAT
+    cik: "0000018230"
+    name: "Caterpillar Inc."
+    sector: "Industrials"
+    sector_etf: "XLI"
+    brand_terms: ["Caterpillar", "Cat", "Solar Turbines", "Progress Rail", "Perkins"]
+    executive_terms: ["Jim Umpleby", "Andrew Bonfield"]
+    geo_terms: ["Irving", "Peoria"]
+  - ticker: JNJ
+    cik: "0000200406"
+    name: "Johnson & Johnson"
+    sector: "Health Care"
+    sector_etf: "XLV"
+    brand_terms: ["Janssen", "MedTech", "Stelara", "Darzalex", "Tremfya"]
+    executive_terms: ["Joaquin Duato", "Joseph Wolk"]
+    geo_terms: ["New Brunswick"]
+  - ticker: PG
+    cik: "0000080424"
+    name: "The Procter & Gamble Company"
+    sector: "Consumer Staples"
+    sector_etf: "XLP"
+    brand_terms: ["P&G", "Tide", "Pampers", "Gillette", "Olay", "Oral-B", "Bounty", "Charmin"]
+    executive_terms: ["Jon Moeller", "Andre Schulten"]
+    geo_terms: ["Cincinnati"]
+  - ticker: KO
+    cik: "0000021344"
+    name: "The Coca-Cola Company"
+    sector: "Consumer Staples"
+    sector_etf: "XLP"
+    brand_terms: ["Coca-Cola", "Coke", "Sprite", "Fanta", "Minute Maid", "Powerade", "Dasani"]
+    executive_terms: ["James Quincey", "John Murphy"]
+    geo_terms: ["Atlanta"]

@@ -1,0 +1,114 @@
+{
+  "snapshot_id": "MSFT_2023",
+  "company": {
+    "ticker": "MSFT",
+    "cik": "0000789019",
+    "name": "Microsoft Corporation",
+    "sector": "Information Technology",
+    "sector_etf": "XLK",
+    "brand_terms": ["Windows", "Azure", "Office 365", "Microsoft 365", "Xbox", "LinkedIn", "GitHub", "Copilot"],
+    "executive_terms": ["Satya Nadella", "Amy Hood"],
+    "geo_terms": ["Redmond"]
+  },
+  "fiscal_year": 2023,
+  "filing_date": "2023-07-27",
+  "temporal_split": "in_cutoff",
+  "model_input": {
+    "currency": "USD",
+    "history": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-06-30",
+        "revenue": 168088000000.0,
+        "operating_income": 69916000000.0,
+        "net_income": 61271000000.0,
+        "operating_cash_flow": 76740000000.0,
+        "capex": 20622000000.0,
+        "cash_and_equivalents": 14224000000.0,
+        "short_term_investments": 116110000000.0,
+        "total_debt": 58146000000.0,
+        "diluted_shares": 7608000000.0
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-06-30",
+        "revenue": 198270000000.0,
+        "operating_income": 83383000000.0,
+        "net_income": 72738000000.0,
+        "operating_cash_flow": 89035000000.0,
+        "capex": 23886000000.0,
+        "cash_and_equivalents": 13931000000.0,
+        "short_term_investments": 90826000000.0,
+        "total_debt": 49781000000.0,
+        "diluted_shares": 7540000000.0
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-06-30",
+        "revenue": 211915000000.0,
+        "operating_income": 88523000000.0,
+        "net_income": 72361000000.0,
+        "operating_cash_flow": 87582000000.0,
+        "capex": 28107000000.0,
+        "cash_and_equivalents": 34704000000.0,
+        "short_term_investments": 76558000000.0,
+        "total_debt": 47237000000.0,
+        "diluted_shares": 7472000000.0
+      }
+    ],
+    "market_anchor": {
+      "price_date": "2023-07-27",
+      "share_price": 330.72,
+      "market_cap": 2471139840000.0,
+      "enterprise_value": 2407114840000.0
+    },
+    "macro_context": {
+      "rate_date": "2023-07-27",
+      "risk_free_rate_10y": 0.0401,
+      "source": "^TNX"
+    },
+    "filing_text": {
+      "business_summary": "Microsoft Corporation (MSFT), based in Redmond, Washington under CEO Satya Nadella, develops and licenses software, cloud infrastructure (Azure), productivity platforms (Microsoft 365 and Office 365), professional networking (LinkedIn), developer tools (GitHub), and gaming (Xbox).",
+      "mda_summary": "During fiscal 2023, Microsoft Corporation grew revenue 6.9% to $211.9 billion as Azure cloud workloads and Microsoft 365 commercial seats expanded, while capital expenditures rose to $28.1 billion to scale AI data center capacity for Copilot."
+    },
+    "provenance": [
+      {
+        "field_name": "revenue",
+        "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "fiscal_year": 2023,
+        "period_end": "2023-06-30",
+        "filed_date": "2023-07-27",
+        "unit": "USD"
+      },
+      {
+        "field_name": "operating_cash_flow",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "fiscal_year": 2023,
+        "period_end": "2023-06-30",
+        "filed_date": "2023-07-27",
+        "unit": "USD"
+      }
+    ]
+  },
+  "ground_truth": {
+    "fundamental_truth": {
+      "t1_fiscal_year": 2024,
+      "t1_filing_date": "2024-07-30",
+      "t1_revenue_growth": 0.1567,
+      "t1_operating_margin": 0.4464,
+      "t1_fcf_conversion": 0.6768
+    },
+    "market_truth": {
+      "consensus_date": "2023-07-28",
+      "consensus_market_cap": 2528300640000.0,
+      "consensus_enterprise_value": 2464275640000.0,
+      "sector_etf": "XLK",
+      "forward_6m_return": 0.195,
+      "sector_etf_6m_return": 0.150,
+      "excess_6m_return": 0.045,
+      "forward_12m_return": 0.268,
+      "sector_etf_12m_return": 0.220,
+      "excess_12m_return": 0.048
+    }
+  }
+}

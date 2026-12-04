@@ -1,0 +1,66 @@
+# Declarative SEC EDGAR US-GAAP XBRL Tag Priority Map
+# Tags are tried strictly in priority order for each canonical financial field.
+# All extracted facts MUST satisfy filed <= filing_date (Point-in-Time constraint).
+
+duration_fields:
+  revenue:
+    unit: USD
+    tags:
+      - RevenueFromContractWithCustomerExcludingAssessedTax
+      - Revenues
+      - SalesRevenueNet
+      - RevenueFromContractWithCustomerIncludingAssessedTax
+      - SalesRevenueGoodsNet
+  operating_income:
+    unit: USD
+    tags:
+      - OperatingIncomeLoss
+  operating_cash_flow:
+    unit: USD
+    tags:
+      - NetCashProvidedByUsedInOperatingActivities
+      - NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+  capex:
+    unit: USD
+    tags:
+      - PaymentsToAcquirePropertyPlantAndEquipment
+      - PaymentsToAcquireProductiveAssets
+      - CapitalExpendituresIncurredButNotYetPaid
+  net_income:
+    unit: USD
+    tags:
+      - NetIncomeLoss
+      - ProfitLoss
+
+instant_fields:
+  cash_and_equivalents:
+    unit: USD
+    tags:
+      - CashAndCashEquivalentsAtCarryingValue
+      - CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents
+  short_term_investments:
+    unit: USD
+    optional: true
+    tags:
+      - MarketableSecuritiesCurrent
+      - ShortTermInvestments
+      - AvailableForSaleSecuritiesDebtSecuritiesCurrent
+  long_term_debt:
+    unit: USD
+    tags:
+      - LongTermDebtNoncurrent
+      - LongTermDebt
+      - LongTermDebtAndCapitalLeaseObligations
+  short_term_debt:
+    unit: USD
+    optional: true
+    tags:
+      - LongTermDebtCurrent
+      - ShortTermBorrowings
+      - CommercialPaper
+      - DebtCurrent
+  diluted_shares:
+    unit: shares
+    tags:
+      - WeightedAverageNumberOfDilutedSharesOutstanding
+      - CommonStockSharesOutstanding
