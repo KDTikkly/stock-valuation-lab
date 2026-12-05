@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 from valuation_lab.anonymizer.adversarial import anonymize_snapshot
+from valuation_lab.data.filing_text import fetch_and_extract_10k_excerpts
 from valuation_lab.data.market_data import align_market_prices, fetch_yfinance_history
 from valuation_lab.data.sec_edgar import (
     extract_point_in_time_financials,
@@ -90,6 +91,28 @@ def _cmd_fetch(args: argparse.Namespace) -> None:
             etf_price_df=etf_df,
             treasury_10y_df=tnx_df,
         )
+        try:
+            filing_excerpt = fetch_and_extract_10k_excerpts(
+                identity.cik,
+                target_fy,
+                user_agent=args.user_agent,
+                cache_dir=Path(args.out_dir) / "filings",
+            )
+        except Exception as exc:
+            print(
+                f"[WARN] 10-K HTML extraction failed for {identity.ticker}: {exc}; using summary."
+            )
+            filing_excerpt = FilingTextExcerpt(
+                business_summary=(
+                    f"{identity.name} ({identity.ticker}) operates in the "
+                    f"{identity.sector} sector."
+                ),
+                mda_summary=(
+                    f"In fiscal {target_fy}, {identity.name} reported revenue of "
+                    f"${latest.revenue / 1e9:.1f} billion."
+                ),
+            )
+
         snap = PointInTimeSnapshot(
             snapshot_id=f"{identity.ticker}_{target_fy}",
             company=identity,
@@ -100,16 +123,7 @@ def _cmd_fetch(args: argparse.Namespace) -> None:
                 history=history,
                 market_anchor=anchor,
                 macro_context=macro,
-                filing_text=FilingTextExcerpt(
-                    business_summary=(
-                        f"{identity.name} ({identity.ticker}) operates in the "
-                        f"{identity.sector} sector."
-                    ),
-                    mda_summary=(
-                        f"In fiscal {target_fy}, {identity.name} reported revenue of "
-                        f"${latest.revenue / 1e9:.1f} billion."
-                    ),
-                ),
+                filing_text=filing_excerpt,
                 provenance=provenance,
             ),
             ground_truth=ValuationGroundTruth(

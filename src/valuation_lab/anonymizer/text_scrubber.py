@@ -22,9 +22,43 @@ _CORPORATE_SUFFIXES = (
     "PLC",
 )
 
+# 1. Per-share & share-count redaction patterns (MUST run strictly BEFORE total-dollar scaling)
+_PER_SHARE_PHRASE_RE = re.compile(
+    r"\$\s*\(?\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*\)?\s*"
+    r"per\s+(?:diluted\s+|basic\s+|common\s+)?shares?\b",
+    flags=re.IGNORECASE,
+)
+_EPS_PHRASE_RE = re.compile(
+    r"\b(?:diluted\s+|basic\s+)?(?:EPS|earnings\s+per\s+(?:diluted\s+|basic\s+)?share)\s+"
+    r"(?:of\s+|was\s+|were\s+|reached\s+|at\s+)?\$\s*\(?\s*\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*\)?",
+    flags=re.IGNORECASE,
+)
+_SHARE_COUNT_RE = re.compile(
+    r"\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\s*(?:trillion|billion|million|thousand|B|M|K)?\s+"
+    r"(?:weighted[\s-]average\s+)?(?:diluted\s+|basic\s+|common\s+)?shares"
+    r"(?:\s+outstanding)?\b",
+    flags=re.IGNORECASE,
+)
+
+# 2. Total monetary amount patterns (scaled uniformly by k -> SCU)
+_UNIT_GROUP = r"(trillion|billion|million|thousand|T|B|M|K)?"
+_NUM_GROUP = r"(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)"
+
+_ACCOUNTING_NEG_DOLLAR_RE = re.compile(
+    rf"\$\s*\(\s*{_NUM_GROUP}\s*\)\s*{_UNIT_GROUP}\b", flags=re.IGNORECASE
+)
+_DOLLAR_RANGE_RE = re.compile(
+    rf"\$\s*{_NUM_GROUP}\s*(?:to|-|–|—)\s*\$\s*{_NUM_GROUP}\s*{_UNIT_GROUP}\b",
+    flags=re.IGNORECASE,
+)
 _DOLLAR_AMOUNT_RE = re.compile(
-    r"\$\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*"
-    r"(trillion|billion|million|thousand|T|B|M|K)?\b",
+    rf"\$\s*{_NUM_GROUP}\s*{_UNIT_GROUP}\b", flags=re.IGNORECASE
+)
+_USD_AMOUNT_RE = re.compile(
+    rf"\bUSD\s*{_NUM_GROUP}\s*{_UNIT_GROUP}\b", flags=re.IGNORECASE
+)
+_WRITTEN_DOLLARS_RE = re.compile(
+    rf"\b{_NUM_GROUP}\s*(trillion|billion|million|thousand)\s+(?:U\.?S\.?\s+)?dollars?\b",
     flags=re.IGNORECASE,
 )
 
@@ -43,16 +77,48 @@ def _company_name_variants(name: str) -> list[str]:
     return sorted(variants, key=len, reverse=True)
 
 
+def _format_scaled_num(raw_str: str, scale_factor: float) -> str:
+    raw_num = float(raw_str.replace(",", ""))
+    scaled = raw_num * scale_factor
+    return f"{scaled:,.1f}" if "." in raw_str or scaled < 100 else f"{scaled:,.0f}"
+
+
+def _redact_per_share_and_share_counts(text: str) -> str:
+    """Hard-redact per-share dollar metrics and share counts BEFORE total-dollar scaling."""
+    out = _EPS_PHRASE_RE.sub("[REDACTED PER-SHARE]", text)
+    out = _PER_SHARE_PHRASE_RE.sub("[REDACTED PER-SHARE]", out)
+    out = _SHARE_COUNT_RE.sub("[REDACTED SHARE COUNT]", out)
+    return out
+
+
 def _scale_dollar_amounts(text: str, scale_factor: float) -> str:
-    def _replace(match: re.Match[str]) -> str:
-        raw_num = float(match.group(1).replace(",", ""))
+    """Scale all total monetary amounts in prose by scale_factor into SCU."""
+
+    def _repl_neg(match: re.Match[str]) -> str:
+        formatted = _format_scaled_num(match.group(1), scale_factor)
         unit = match.group(2) or ""
-        scaled = raw_num * scale_factor
-        formatted = f"{scaled:,.1f}" if "." in match.group(1) or scaled < 100 else f"{scaled:,.0f}"
+        suffix = f" {unit}" if unit else ""
+        return f"SCU (-{formatted}){suffix}"
+
+    def _repl_range(match: re.Match[str]) -> str:
+        fmt1 = _format_scaled_num(match.group(1), scale_factor)
+        fmt2 = _format_scaled_num(match.group(2), scale_factor)
+        unit = match.group(3) or ""
+        suffix = f" {unit}" if unit else ""
+        return f"SCU {fmt1} to SCU {fmt2}{suffix}"
+
+    def _repl_single(match: re.Match[str]) -> str:
+        formatted = _format_scaled_num(match.group(1), scale_factor)
+        unit = match.group(2) or ""
         suffix = f" {unit}" if unit else ""
         return f"SCU {formatted}{suffix}"
 
-    return _DOLLAR_AMOUNT_RE.sub(_replace, text)
+    out = _ACCOUNTING_NEG_DOLLAR_RE.sub(_repl_neg, text)
+    out = _DOLLAR_RANGE_RE.sub(_repl_range, out)
+    out = _DOLLAR_AMOUNT_RE.sub(_repl_single, out)
+    out = _USD_AMOUNT_RE.sub(_repl_single, out)
+    out = _WRITTEN_DOLLARS_RE.sub(_repl_single, out)
+    return out
 
 
 def _shift_years(text: str, fiscal_years: list[int]) -> str:
@@ -76,7 +142,7 @@ def scrub_text_block(
     fiscal_years: list[int],
     scale_factor: float,
 ) -> str:
-    """Strip company name, ticker, CIK, brands, executives, geo terms, years, and raw $ amounts."""
+    """Strip entities/brands/executives/geo/years, redact per-share/shares, & scale total $."""
     out = text
 
     # 1. Remove parenthetical ticker references like (NVDA)
@@ -120,10 +186,13 @@ def scrub_text_block(
                 flags=re.IGNORECASE,
             )
 
-    # 7. Scale explicit dollar figures in prose and replace currency symbol
+    # 7. STRICT ORDER: Hard-redact per-share dollar figures & share counts BEFORE total $ scaling
+    out = _redact_per_share_and_share_counts(out)
+
+    # 8. Scale all remaining total monetary figures in prose by scale_factor -> SCU
     out = _scale_dollar_amounts(out, scale_factor)
 
-    # 8. Shift calendar years to relative T-2 / T-1 / T labels
+    # 9. Shift calendar years to relative T-2 / T-1 / T labels
     out = _shift_years(out, fiscal_years)
 
     # Clean redundant whitespace
