@@ -239,6 +239,7 @@ def test_runner_records_parse_failure_and_invalid_dcf_rates_without_aborting(
     cfg = load_experiment_config("configs/exp_2x2_mock.yaml")
     cfg.output_dir = str(tmp_path / "runs")
     cfg.cache_dir = str(tmp_path / "cache")
+    cfg.arms.valuation_modes = ["pure_llm", "neuro_symbolic"]
 
     ledger = CostLedger()
     records, report, run_dir = run_experiment(

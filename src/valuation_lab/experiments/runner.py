@@ -25,6 +25,7 @@ from valuation_lab.schemas.experiment import (
     PureLLMValuationOutput,
 )
 from valuation_lab.schemas.valuation import DriverDCFAssumptions
+from valuation_lab.valuation.baselines import NaiveExtrapolationDCF
 from valuation_lab.valuation.dcf import run_driver_dcf_from_input
 
 
@@ -178,13 +179,16 @@ def run_experiment(
                     yr_1y = rep.final_year_hit_within_1y
                     audit_passed = rep.audit_passed
 
-                sys_prompt, user_prompt = build_valuation_prompt(
-                    input_mode=input_mode,
-                    valuation_mode=val_mode,
-                    model_input=model_input,
-                    company=company_arg,
-                    forecast_years=config.dcf_defaults.forecast_years,
-                )
+                if val_mode == "naive_dcf":
+                    sys_prompt, user_prompt = "", "[NaiveExtrapolationDCF: no LLM prompt]"
+                else:
+                    sys_prompt, user_prompt = build_valuation_prompt(
+                        input_mode=input_mode,
+                        valuation_mode=val_mode,
+                        model_input=model_input,
+                        company=company_arg,
+                        forecast_years=config.dcf_defaults.forecast_years,
+                    )
 
                 meta = {
                     "snapshot_id": snap.snapshot_id,
@@ -213,7 +217,18 @@ def run_experiment(
                 rationale = ""
 
                 try:
-                    if val_mode == "pure_llm":
+                    if val_mode == "naive_dcf":
+                        baseline = NaiveExtrapolationDCF(
+                            forecast_years=config.dcf_defaults.forecast_years
+                        )
+                        assumptions, dcf_res = baseline.evaluate(model_input)
+                        pred_equity = dcf_res.equity_value
+                        pred_upside = dcf_res.implied_upside
+                        pred_rev_g = assumptions.t1_drivers.t1_revenue_growth
+                        pred_opm = assumptions.t1_drivers.t1_operating_margin
+                        pred_fcf_c = assumptions.t1_drivers.t1_fcf_conversion
+                        rationale = assumptions.rationale
+                    elif val_mode == "pure_llm":
                         out = resolved_eval.complete_structured(
                             system_prompt=sys_prompt,
                             user_prompt=user_prompt,
@@ -259,7 +274,11 @@ def run_experiment(
                         parse_failed = True
                         cost_ledger.record_parse_failure()
 
-                reasoning_content = getattr(resolved_eval, "last_reasoning_content", None)
+                reasoning_content = (
+                    None
+                    if val_mode == "naive_dcf"
+                    else getattr(resolved_eval, "last_reasoning_content", None)
+                )
 
                 records.append(
                     ExperimentRunRecord(

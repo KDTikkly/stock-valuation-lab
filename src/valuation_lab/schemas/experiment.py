@@ -11,7 +11,7 @@ from valuation_lab.schemas.financials import TemporalSplit
 from valuation_lab.schemas.valuation import FundamentalDriverForecast
 
 InputMode = Literal["raw", "anonymized"]
-ValuationMode = Literal["pure_llm", "neuro_symbolic"]
+ValuationMode = Literal["pure_llm", "neuro_symbolic", "naive_dcf"]
 
 
 class LLMConfig(BaseModel):

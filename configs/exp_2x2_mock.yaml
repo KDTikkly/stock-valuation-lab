@@ -15,6 +15,7 @@ arms:
   valuation_modes:
     - pure_llm
     - neuro_symbolic
+    - naive_dcf
 dcf_defaults:
   forecast_years: 5
   terminal_growth_floor: 0.01

@@ -24,9 +24,18 @@ def test_e2e_2x2_mock_reproducibility_stratification_and_prompt_isolation(tmp_pa
     records1, report1, dir1 = run_experiment(cfg1, llm_client=client1)
     records2, report2, dir2 = run_experiment(cfg2, llm_client=client2)
 
-    # 8 fixtures × 2 input_modes × 2 valuation_modes = 32 runs
-    assert len(records1) == 32
-    assert len(report1.overall_metrics) == 4
+    # 8 fixtures × 2 input_modes × 3 valuation_modes (pure_llm, neuro_symbolic, naive_dcf) = 48
+    assert len(records1) == 48
+    assert len(report1.overall_metrics) == 6
+
+    # NaiveExtrapolationDCF baseline must have exact Leakage Gap == 0.0
+    overall_naive_gap = next(
+        g
+        for g in report1.leakage_gaps
+        if g.stratum == "overall" and g.valuation_mode == "naive_dcf"
+    )
+    assert overall_naive_gap.valuation_mape_leakage_gap is not None
+    assert abs(overall_naive_gap.valuation_mape_leakage_gap) < 1e-12
 
     # Both Tier 1 (conventional) & Tier 2 (NVDA profile_fingerprint) populated
     tier_strata = {m.stratum for m in report1.tier_metrics}

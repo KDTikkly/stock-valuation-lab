@@ -182,7 +182,7 @@ def _compute_stratum_metrics_and_gaps(
         by_key[(input_mode, val_mode)] = s
 
     gaps: list[LeakageGapMetrics] = []
-    for val_mode in ("pure_llm", "neuro_symbolic"):
+    for val_mode in ("pure_llm", "neuro_symbolic", "naive_dcf"):
         raw_m = by_key.get(("raw", val_mode))  # type: ignore[arg-type]
         anon_m = by_key.get(("anonymized", val_mode))  # type: ignore[arg-type]
         if raw_m is None or anon_m is None:
