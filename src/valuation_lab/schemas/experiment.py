@@ -15,9 +15,9 @@ ValuationMode = Literal["pure_llm", "neuro_symbolic"]
 
 
 class LLMConfig(BaseModel):
-    """Provider-agnostic LLM configuration."""
+    """Provider-agnostic LLM configuration (API keys read strictly from environment)."""
 
-    provider: Literal["mock", "openai", "gemini"] = "mock"
+    provider: Literal["mock", "openai", "deepseek", "gemini"] = "mock"
     model: str = "mock-valuation-v1"
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
 
@@ -42,17 +42,32 @@ class DCFDefaultsConfig(BaseModel):
 
 
 class ExperimentConfig(BaseModel):
-    """YAML-loaded configuration for a reproducible benchmark experiment."""
+    """YAML-loaded configuration for a reproducible benchmark experiment.
+
+    Supports decoupled judge_llm (Probe 1/2 anonymization & Tier 1/2 audit) and eval_llm
+    (tested valuation model); both fall back to `llm` when omitted.
+    """
 
     experiment_id: str = Field(..., min_length=1)
     description: str = ""
     seed: int = 42
     snapshot_dir: str = "data/fixtures"
     output_dir: str = "runs"
+    cache_dir: str = ".cache/llm_responses"
     max_anonymization_rounds: int = Field(default=3, ge=1, le=10)
     llm: LLMConfig = Field(default_factory=LLMConfig)
+    judge_llm: LLMConfig | None = None
+    eval_llm: LLMConfig | None = None
     arms: ExperimentArmsConfig = Field(default_factory=ExperimentArmsConfig)
     dcf_defaults: DCFDefaultsConfig = Field(default_factory=DCFDefaultsConfig)
+
+    @property
+    def resolved_judge_llm(self) -> LLMConfig:
+        return self.judge_llm or self.llm
+
+    @property
+    def resolved_eval_llm(self) -> LLMConfig:
+        return self.eval_llm or self.llm
 
 
 class PureLLMValuationOutput(BaseModel):
@@ -77,12 +92,18 @@ class ExperimentRunRecord(BaseModel):
     seed: int
     scale_factor: float = Field(default=1.0, gt=0)
 
-    # Model predictions (Total Equity Value + T+1 fundamental drivers)
-    predicted_equity_value: float = Field(..., gt=0)
-    predicted_upside: float
-    pred_t1_revenue_growth: float
-    pred_t1_operating_margin: float
-    pred_t1_fcf_conversion: float
+    # Failure & reasoning audit fields (experiment continues gracefully on structured parse error)
+    parse_failed: bool = False
+    invalid_dcf: bool = False
+    error_message: str | None = None
+    reasoning_content: str | None = None
+
+    # Model predictions (Optional when parse_failed or invalid_dcf is True)
+    predicted_equity_value: float | None = Field(default=None, gt=0)
+    predicted_upside: float | None = None
+    pred_t1_revenue_growth: float | None = None
+    pred_t1_operating_margin: float | None = None
+    pred_t1_fcf_conversion: float | None = None
 
     # Dual-anchored Ground Truths (all Optional to support newest post_cutoff samples)
     effective_consensus_market_cap: float | None = Field(default=None, gt=0)
@@ -122,6 +143,8 @@ class ArmSummaryMetrics(BaseModel):
     input_mode: InputMode
     valuation_mode: ValuationMode
     n_samples: int
+    parse_failure_rate: float = 0.0
+    invalid_dcf_rate: float = 0.0
     valuation_mape: float | None = None
     valuation_median_ape: float | None = None
     t1_revenue_growth_err: DriverErrorMetrics = Field(default_factory=DriverErrorMetrics)

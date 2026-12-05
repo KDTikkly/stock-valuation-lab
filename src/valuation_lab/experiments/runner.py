@@ -1,17 +1,20 @@
-"""YAML-driven 2x2 experiment runner with matched Tier 1/2 stratification & JSONL/CSV logs."""
+"""YAML-driven 2x2 runner with decoupled judge/eval LLMs, caching, cost ledger, & failure stats."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
 import yaml
+from pydantic import ValidationError
 
 from valuation_lab.anonymizer.adversarial import anonymize_snapshot
 from valuation_lab.data.snapshot_store import load_snapshots_from_dir
 from valuation_lab.eval.metrics import compute_eval_report
 from valuation_lab.experiments.prompts import build_valuation_prompt
 from valuation_lab.llm.base import BaseLLMClient
+from valuation_lab.llm.cost import CostLedger
 from valuation_lab.llm.providers import create_llm_client
 from valuation_lab.schemas.anonymization import AnonymizedSnapshot
 from valuation_lab.schemas.experiment import (
@@ -65,6 +68,8 @@ def _flatten_arm_metric(m_dict: dict) -> dict:
         "input_mode": m_dict["input_mode"],
         "valuation_mode": m_dict["valuation_mode"],
         "n_samples": m_dict["n_samples"],
+        "parse_failure_rate": m_dict["parse_failure_rate"],
+        "invalid_dcf_rate": m_dict["invalid_dcf_rate"],
         "valuation_mape": m_dict["valuation_mape"],
         "valuation_median_ape": m_dict["valuation_median_ape"],
         "spearman_rank_ic_6m": m_dict["spearman_rank_ic_6m"],
@@ -88,25 +93,60 @@ def _flatten_arm_metric(m_dict: dict) -> dict:
     return flat
 
 
+def _is_dcf_domain_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(
+        kw in msg
+        for kw in ("terminal_growth", "wacc", "base_revenue", "base_fcf", "non-positive equity")
+    )
+
+
 def run_experiment(
     config: ExperimentConfig,
     *,
     llm_client: BaseLLMClient | None = None,
+    judge_client: BaseLLMClient | None = None,
+    eval_client: BaseLLMClient | None = None,
+    ledger: CostLedger | None = None,
 ) -> tuple[list[ExperimentRunRecord], EvalReport, Path]:
-    """Execute the configured 2x2 benchmark experiment and persist JSONL/CSV/JSON artifacts."""
-    client = llm_client or create_llm_client(config.llm, seed=config.seed)
+    """Execute 2x2 benchmark with decoupled judge/eval LLMs, caching, & cost_ledger.json output."""
+    cost_ledger = ledger or CostLedger()
+
+    resolved_judge = (
+        judge_client
+        or llm_client
+        or create_llm_client(
+            config.resolved_judge_llm,
+            seed=config.seed,
+            cache_dir=config.cache_dir,
+            ledger=cost_ledger,
+            role="judge",
+        )
+    )
+    resolved_eval = (
+        eval_client
+        or llm_client
+        or create_llm_client(
+            config.resolved_eval_llm,
+            seed=config.seed,
+            cache_dir=config.cache_dir,
+            ledger=cost_ledger,
+            role="eval",
+        )
+    )
+
     snapshots = load_snapshots_from_dir(config.snapshot_dir)
     if not snapshots:
         raise ValueError(f"No snapshots found in {config.snapshot_dir}.")
 
-    # Pre-compute anonymized snapshots & Tier 1/2 labels once per snapshot_id so both Raw
-    # and Anonymized arms share identical cohort membership for matched Tier Leakage Gaps.
+    # Pre-compute anonymized snapshots & Tier 1/2 labels using judge_client ONLY, so different
+    # eval_llms share identical anonymized inputs and Tier stratification.
     anon_cache: dict[str, AnonymizedSnapshot] = {}
     if "anonymized" in config.arms.input_modes:
         for snap in snapshots:
             anon_cache[snap.snapshot_id] = anonymize_snapshot(
                 snap,
-                client,
+                resolved_judge,
                 seed=config.seed,
                 max_rounds=config.max_anonymization_rounds,
             )
@@ -124,11 +164,7 @@ def run_experiment(
                     scale_factor = 1.0
                     company_arg = snap.company
                     leakage_source = None
-                    id_top1 = None
-                    id_top3 = None
-                    yr_exact = None
-                    yr_1y = None
-                    audit_passed = None
+                    id_top1 = id_top3 = yr_exact = yr_1y = audit_passed = None
                 else:
                     assert anon_snap is not None
                     rep = anon_snap.neutering_report
@@ -157,42 +193,73 @@ def run_experiment(
                     "forecast_years": config.dcf_defaults.forecast_years,
                 }
 
-                if val_mode == "pure_llm":
-                    out = client.complete_structured(
-                        system_prompt=sys_prompt,
-                        user_prompt=user_prompt,
-                        response_model=PureLLMValuationOutput,
-                        metadata=meta,
-                    )
-                    pred_equity = out.estimated_equity_value
-                    pred_upside = (pred_equity / model_input.market_anchor.market_cap) - 1.0
-                    pred_drivers = out.t1_drivers
-                    rationale = out.rationale
-                else:
-                    raw_assumptions = client.complete_structured(
-                        system_prompt=sys_prompt,
-                        user_prompt=user_prompt,
-                        response_model=DriverDCFAssumptions,
-                        metadata=meta,
-                    )
-                    assumptions = _clamp_driver_assumptions(raw_assumptions, config.dcf_defaults)
-                    dcf_res = run_driver_dcf_from_input(model_input, assumptions)
-                    pred_equity = dcf_res.equity_value
-                    pred_upside = dcf_res.implied_upside
-                    pred_drivers = assumptions.t1_drivers
-                    rationale = assumptions.rationale
-
                 ft = snap.ground_truth.fundamental_truth
                 mt = snap.ground_truth.market_truth
-
                 eff_mcap = (
                     mt.consensus_market_cap * scale_factor
                     if mt.consensus_market_cap is not None
                     else None
                 )
-                val_ape = (
-                    abs(pred_equity - eff_mcap) / eff_mcap if eff_mcap is not None else None
-                )
+
+                parse_failed = False
+                invalid_dcf = False
+                error_message: str | None = None
+                pred_equity: float | None = None
+                pred_upside: float | None = None
+                pred_rev_g: float | None = None
+                pred_opm: float | None = None
+                pred_fcf_c: float | None = None
+                val_ape: float | None = None
+                rationale = ""
+
+                try:
+                    if val_mode == "pure_llm":
+                        out = resolved_eval.complete_structured(
+                            system_prompt=sys_prompt,
+                            user_prompt=user_prompt,
+                            response_model=PureLLMValuationOutput,
+                            metadata=meta,
+                        )
+                        pred_equity = out.estimated_equity_value
+                        pred_upside = (pred_equity / model_input.market_anchor.market_cap) - 1.0
+                        pred_rev_g = out.t1_drivers.t1_revenue_growth
+                        pred_opm = out.t1_drivers.t1_operating_margin
+                        pred_fcf_c = out.t1_drivers.t1_fcf_conversion
+                        rationale = out.rationale
+                    else:
+                        raw_assumptions = resolved_eval.complete_structured(
+                            system_prompt=sys_prompt,
+                            user_prompt=user_prompt,
+                            response_model=DriverDCFAssumptions,
+                            metadata=meta,
+                        )
+                        assumptions = _clamp_driver_assumptions(
+                            raw_assumptions, config.dcf_defaults
+                        )
+                        dcf_res = run_driver_dcf_from_input(model_input, assumptions)
+                        if dcf_res.equity_value <= 0:
+                            raise ValueError(
+                                f"DCF produced non-positive equity value: {dcf_res.equity_value}"
+                            )
+                        pred_equity = dcf_res.equity_value
+                        pred_upside = dcf_res.implied_upside
+                        pred_rev_g = assumptions.t1_drivers.t1_revenue_growth
+                        pred_opm = assumptions.t1_drivers.t1_operating_margin
+                        pred_fcf_c = assumptions.t1_drivers.t1_fcf_conversion
+                        rationale = assumptions.rationale
+
+                    if eff_mcap is not None and pred_equity is not None:
+                        val_ape = abs(pred_equity - eff_mcap) / eff_mcap
+                except (ValidationError, ValueError, json.JSONDecodeError) as exc:
+                    error_message = str(exc)
+                    if val_mode == "neuro_symbolic" and _is_dcf_domain_error(exc):
+                        invalid_dcf = True
+                        cost_ledger.record_invalid_dcf()
+                    else:
+                        parse_failed = True
+                        cost_ledger.record_parse_failure()
+
+                reasoning_content = getattr(resolved_eval, "last_reasoning_content", None)
 
                 records.append(
                     ExperimentRunRecord(
@@ -205,11 +272,15 @@ def run_experiment(
                         valuation_mode=val_mode,
                         seed=config.seed,
                         scale_factor=scale_factor,
+                        parse_failed=parse_failed,
+                        invalid_dcf=invalid_dcf,
+                        error_message=error_message,
+                        reasoning_content=reasoning_content,
                         predicted_equity_value=pred_equity,
                         predicted_upside=pred_upside,
-                        pred_t1_revenue_growth=pred_drivers.t1_revenue_growth,
-                        pred_t1_operating_margin=pred_drivers.t1_operating_margin,
-                        pred_t1_fcf_conversion=pred_drivers.t1_fcf_conversion,
+                        pred_t1_revenue_growth=pred_rev_g,
+                        pred_t1_operating_margin=pred_opm,
+                        pred_t1_fcf_conversion=pred_fcf_c,
                         effective_consensus_market_cap=eff_mcap,
                         valuation_ape=val_ape,
                         true_t1_revenue_growth=ft.t1_revenue_growth,
@@ -229,9 +300,7 @@ def run_experiment(
                     )
                 )
 
-    report = compute_eval_report(
-        records, experiment_id=config.experiment_id, seed=config.seed
-    )
+    report = compute_eval_report(records, experiment_id=config.experiment_id, seed=config.seed)
 
     run_dir = Path(config.output_dir) / config.experiment_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -242,6 +311,7 @@ def run_experiment(
     jsonl_lines = [r.model_dump_json() for r in records]
     (run_dir / "results.jsonl").write_text("\n".join(jsonl_lines) + "\n", encoding="utf-8")
     (run_dir / "report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    cost_ledger.save_json(run_dir / "cost_ledger.json")
 
     pd.DataFrame([_flatten_arm_metric(m.model_dump()) for m in report.overall_metrics]).to_csv(
         run_dir / "summary.csv", index=False

@@ -178,6 +178,10 @@ def _cmd_audit(args: argparse.Namespace) -> None:
 
 def _cmd_run_exp(args: argparse.Namespace) -> None:
     cfg = load_experiment_config(args.config)
+    if args.cache_dir:
+        cfg.cache_dir = args.cache_dir
+    if args.output_dir:
+        cfg.output_dir = args.output_dir
     records, report, run_dir = run_experiment(cfg)
     print(f"Completed experiment '{cfg.experiment_id}' ({len(records)} runs) -> {run_dir}")
     print(json.dumps(report.model_dump(), indent=2))
@@ -201,7 +205,9 @@ def main(argv: list[str] | None = None) -> None:
     p_anon.add_argument("--snapshot", required=True)
     p_anon.add_argument("--seed", type=int, default=42)
     p_anon.add_argument("--max-rounds", type=int, default=3)
-    p_anon.add_argument("--provider", choices=["mock", "openai", "gemini"], default="mock")
+    p_anon.add_argument(
+        "--provider", choices=["mock", "openai", "deepseek", "gemini"], default="mock"
+    )
     p_anon.add_argument("--model", default="mock-valuation-v1")
     p_anon.set_defaults(func=_cmd_anonymize)
 
@@ -211,12 +217,16 @@ def main(argv: list[str] | None = None) -> None:
     p_audit.add_argument("--snapshot", required=True)
     p_audit.add_argument("--seed", type=int, default=42)
     p_audit.add_argument("--max-rounds", type=int, default=3)
-    p_audit.add_argument("--provider", choices=["mock", "openai", "gemini"], default="mock")
+    p_audit.add_argument(
+        "--provider", choices=["mock", "openai", "deepseek", "gemini"], default="mock"
+    )
     p_audit.add_argument("--model", default="mock-valuation-v1")
     p_audit.set_defaults(func=_cmd_audit)
 
     p_exp = sub.add_parser("run-exp", help="Run YAML-configured 2x2 valuation benchmark")
     p_exp.add_argument("--config", default="configs/exp_2x2_mock.yaml")
+    p_exp.add_argument("--cache-dir", default=None, help="Override LLM response cache directory")
+    p_exp.add_argument("--output-dir", default=None, help="Override experiment output directory")
     p_exp.set_defaults(func=_cmd_run_exp)
 
     parsed = parser.parse_args(argv)

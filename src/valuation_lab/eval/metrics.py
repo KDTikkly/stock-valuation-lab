@@ -78,29 +78,55 @@ def _summarize_arm(
     input_mode: InputMode,
     valuation_mode: ValuationMode,
 ) -> ArmSummaryMetrics:
-    apes = [r.valuation_ape for r in arm_recs if r.valuation_ape is not None]
+    n_total = len(arm_recs)
+    parse_fail_rate = (
+        sum(1 for r in arm_recs if r.parse_failed) / n_total if n_total else 0.0
+    )
+    invalid_dcf_rate = (
+        sum(1 for r in arm_recs if r.invalid_dcf) / n_total if n_total else 0.0
+    )
+
+    valid_recs = [r for r in arm_recs if not r.parse_failed and not r.invalid_dcf]
+
+    apes = [r.valuation_ape for r in valid_recs if r.valuation_ape is not None]
     val_mape = (sum(apes) / len(apes)) if apes else None
     val_med_ape = float(median(apes)) if apes else None
 
     rev_err = compute_driver_errors(
-        [r.pred_t1_revenue_growth for r in arm_recs],
-        [r.true_t1_revenue_growth for r in arm_recs],
+        [r.pred_t1_revenue_growth for r in valid_recs if r.pred_t1_revenue_growth is not None],
+        [r.true_t1_revenue_growth for r in valid_recs if r.pred_t1_revenue_growth is not None],
     )
     opm_err = compute_driver_errors(
-        [r.pred_t1_operating_margin for r in arm_recs],
-        [r.true_t1_operating_margin for r in arm_recs],
+        [r.pred_t1_operating_margin for r in valid_recs if r.pred_t1_operating_margin is not None],
+        [r.true_t1_operating_margin for r in valid_recs if r.pred_t1_operating_margin is not None],
     )
     fcf_err = compute_driver_errors(
-        [r.pred_t1_fcf_conversion for r in arm_recs],
-        [r.true_t1_fcf_conversion for r in arm_recs],
+        [r.pred_t1_fcf_conversion for r in valid_recs if r.pred_t1_fcf_conversion is not None],
+        [r.true_t1_fcf_conversion for r in valid_recs if r.pred_t1_fcf_conversion is not None],
     )
 
-    upsides_6m = [r.predicted_upside for r in arm_recs if r.excess_6m_return is not None]
-    rets_6m = [r.excess_6m_return for r in arm_recs if r.excess_6m_return is not None]
+    upsides_6m = [
+        r.predicted_upside
+        for r in valid_recs
+        if r.predicted_upside is not None and r.excess_6m_return is not None
+    ]
+    rets_6m = [
+        r.excess_6m_return
+        for r in valid_recs
+        if r.predicted_upside is not None and r.excess_6m_return is not None
+    ]
     ic_6m = compute_spearman_rank_ic(upsides_6m, rets_6m)
 
-    upsides_12m = [r.predicted_upside for r in arm_recs if r.excess_12m_return is not None]
-    rets_12m = [r.excess_12m_return for r in arm_recs if r.excess_12m_return is not None]
+    upsides_12m = [
+        r.predicted_upside
+        for r in valid_recs
+        if r.predicted_upside is not None and r.excess_12m_return is not None
+    ]
+    rets_12m = [
+        r.excess_12m_return
+        for r in valid_recs
+        if r.predicted_upside is not None and r.excess_12m_return is not None
+    ]
     ic_12m = compute_spearman_rank_ic(upsides_12m, rets_12m)
 
     def _rate(vals: list[bool | None]) -> float | None:
@@ -120,7 +146,9 @@ def _summarize_arm(
         stratum=stratum,
         input_mode=input_mode,
         valuation_mode=valuation_mode,
-        n_samples=len(arm_recs),
+        n_samples=n_total,
+        parse_failure_rate=parse_fail_rate,
+        invalid_dcf_rate=invalid_dcf_rate,
         valuation_mape=val_mape,
         valuation_median_ape=val_med_ape,
         t1_revenue_growth_err=rev_err,

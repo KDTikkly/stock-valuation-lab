@@ -1,0 +1,36 @@
+# v0.2 Low-Cost Live Pilot Configuration using DeepSeek API
+# Requires environment variable: DEEPSEEK_API_KEY
+# Decouples judge_llm (Probe 1/2 anonymization & Tier 1/2 audit) from eval_llm (valuation model)
+# so cross-model experiments (e.g. deepseek-chat vs deepseek-reasoner) share identical anonymized inputs.
+experiment_id: exp_2x2_deepseek_pilot_v02
+description: "v0.2 2x2 anti-leakage valuation pilot on DeepSeek API with response caching & cost ledger"
+seed: 42
+snapshot_dir: data/fixtures
+output_dir: runs
+cache_dir: .cache/llm_responses
+max_anonymization_rounds: 3
+
+judge_llm:
+  provider: deepseek
+  model: deepseek-chat
+  temperature: 0.0
+
+eval_llm:
+  provider: deepseek
+  model: deepseek-chat
+  temperature: 0.0
+
+arms:
+  input_modes:
+    - raw
+    - anonymized
+  valuation_modes:
+    - pure_llm
+    - neuro_symbolic
+
+dcf_defaults:
+  forecast_years: 5
+  terminal_growth_floor: 0.01
+  terminal_growth_cap: 0.04
+  wacc_floor: 0.05
+  wacc_cap: 0.16
